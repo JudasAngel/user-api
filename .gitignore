@@ -1,0 +1,6 @@
+# Binarios
+user-api
+*.exe
+
+# Variables de entorno con secretos
+.env

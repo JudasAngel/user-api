@@ -7,7 +7,7 @@ import (
 )
 
 func main() {
-	repo := repository.NewUserRepository()
+	repo := repository.NewMemoryUserRepository()
 	uc := controllers.NewUserController(repo)
 	router := routes.SetupRouter(uc)
 

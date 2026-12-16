@@ -11,15 +11,20 @@ import (
 )
 
 type UserController struct {
-	repo *repository.UserRepository
+	repo repository.UserRepository
 }
 
-func NewUserController(repo *repository.UserRepository) *UserController {
+func NewUserController(repo repository.UserRepository) *UserController {
 	return &UserController{repo: repo}
 }
 
 func (uc *UserController) GetUsers(c *gin.Context) {
-	c.JSON(http.StatusOK, uc.repo.FindAll())
+	users, err := uc.repo.FindAll()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+	c.JSON(http.StatusOK, users)
 }
 
 func (uc *UserController) GetUser(c *gin.Context) {
@@ -43,7 +48,11 @@ func (uc *UserController) CreateUser(c *gin.Context) {
 		return
 	}
 
-	created := uc.repo.Create(input)
+	created, err := uc.repo.Create(input)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
 	c.JSON(http.StatusCreated, created)
 }
 
@@ -62,6 +71,10 @@ func (uc *UserController) UpdateUser(c *gin.Context) {
 	updated, err := uc.repo.Update(id, input)
 	if errors.Is(err, repository.ErrNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		return
+	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
 		return
 	}
 	c.JSON(http.StatusOK, updated)

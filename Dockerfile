@@ -1,5 +1,5 @@
 # Etapa 1: compilar el binario
-FROM golang:1.25-alpine AS builder
+FROM golang:1.26-alpine AS builder
 WORKDIR /app
 
 # Copiamos primero go.mod y go.sum para aprovechar la caché de Docker

@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"errors"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -21,7 +22,7 @@ func NewUserController(repo repository.UserRepository) *UserController {
 func (uc *UserController) GetUsers(c *gin.Context) {
 	users, err := uc.repo.FindAll()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		respondRepoError(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, users)
@@ -35,7 +36,7 @@ func (uc *UserController) GetUser(c *gin.Context) {
 
 	user, err := uc.repo.FindByID(id)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		respondRepoError(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, user)
@@ -50,7 +51,7 @@ func (uc *UserController) CreateUser(c *gin.Context) {
 
 	created, err := uc.repo.Create(input)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		respondRepoError(c, err)
 		return
 	}
 	c.JSON(http.StatusCreated, created)
@@ -69,12 +70,8 @@ func (uc *UserController) UpdateUser(c *gin.Context) {
 	}
 
 	updated, err := uc.repo.Update(id, input)
-	if errors.Is(err, repository.ErrNotFound) {
-		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
-		return
-	}
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		respondRepoError(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, updated)
@@ -86,8 +83,8 @@ func (uc *UserController) DeleteUser(c *gin.Context) {
 		return
 	}
 
-	if err := uc.repo.Delete(id); errors.Is(err, repository.ErrNotFound) {
-		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+	if err := uc.repo.Delete(id); err != nil {
+		respondRepoError(c, err)
 		return
 	}
 	c.Status(http.StatusNoContent)
@@ -101,4 +98,16 @@ func parseID(c *gin.Context) (int, bool) {
 		return 0, false
 	}
 	return id, true
+}
+
+// respondRepoError traduce los errores del repositorio a códigos HTTP.
+// Los errores internos se registran en el servidor, pero el cliente solo recibe un mensaje genérico.
+func respondRepoError(c *gin.Context, err error) {
+	switch {
+	case errors.Is(err, repository.ErrNotFound):
+		c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
+	default:
+		log.Printf("repository error: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+	}
 }

@@ -1,4 +1,4 @@
-module github.com/tuusuario/user-api
+module github.com/judasangel/user-api
 
 go 1.27.5
 

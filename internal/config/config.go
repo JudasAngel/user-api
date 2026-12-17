@@ -26,7 +26,7 @@ func Load() Config {
 	}
 }
 
-// DatabaseURL construye la URL de conexión. url.URL escapa caracteres especiales de la contraseña.
+// DatabaseURL builds connection URL. url.URL constructs the connection URL. url.URL escapes special characters in the password.
 func (c Config) DatabaseURL() string {
 	u := &url.URL{
 		Scheme:   "postgres",

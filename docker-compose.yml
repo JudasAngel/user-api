@@ -14,7 +14,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-    # No publicamos el puerto 5432: la base de datos solo es accesible desde la red interna de Docker
+    # We don't publish the port 5432: the database is only accessible from the internal Docker network
     restart: unless-stopped
 
   api:

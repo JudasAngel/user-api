@@ -22,7 +22,7 @@ This document lists the main risks of the User API, how each one is handled, and
 | 14 | Database queries without timeouts | Open | Planned: pass the request context to the repository |
 | 15 | Unencrypted traffic | Open | Acceptable for local development; production needs TLS behind a reverse proxy |
 | 16 | Weak default configuration (empty DB password) | Open | Planned: fail at startup if `DB_PASSWORD` is not set |
-| 17 | Vulnerable dependencies | Monitored | `govulncheck ./...` |
+| 17 | Vulnerable dependencies | Mitigated | Upgraded `golang.org/x/net` to v0.64.0 and `quic-go` to v0.59.1; `govulncheck` reports no known vulnerabilities |
 | 18 | Email enumeration through `409 Conflict` | Accepted trade-off | See below |
 
 ## Mitigated risks
@@ -66,3 +66,12 @@ Known limits of this approach:
 ## Accepted trade-offs
 
 **Email enumeration (18).** A `409` on create reveals that an email is registered. This is what makes duplicate detection clear for the client. Protecting against it would need a different flow, such as sending a confirmation email, which is out of scope for this challenge.
+
+## Dependency scan
+
+`govulncheck ./...` reported 6 vulnerabilities in 2 modules that the code reaches through Gin and `net/http`:
+
+- `golang.org/x/net` v0.51.0 (5 vulnerabilities: HTTP/2 crashes, CPU and memory exhaustion). Fixed in v0.64.0.
+- `github.com/quic-go/quic-go` v0.59.0 (1 vulnerability: HTTP/3 memory exhaustion). Fixed in v0.59.1.
+
+Both modules were upgraded. The scan should be repeated before each release, because new vulnerabilities are published over time.

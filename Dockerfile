@@ -1,22 +1,22 @@
-# Etapa 1: compilar el binario
+# Phase 1: Compile the binary
 FROM golang:1.26-alpine AS builder
 WORKDIR /app
 
-# Copiamos primero go.mod y go.sum para aprovechar la caché de Docker
+# First we copy go.mod and go.sum to leverage Docker's cache
 COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -o /app/server ./cmd/server
 
-# Etapa 2: imagen final mínima
+# Phase 2: final minimal image
 FROM alpine:3.20
 RUN adduser -D -u 10001 appuser
 WORKDIR /app
 
 COPY --from=builder /app/server .
 
-# No ejecutamos la aplicación como root
+# We don't run the application as root
 USER appuser
 EXPOSE 8080
 

@@ -90,7 +90,7 @@ func (uc *UserController) DeleteUser(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-// parseID lee el parámetro :id de la URL y responde 400 si no es un número.
+// parseID reads the :id parameter from the URL and responds with 400 if it's not a number.
 func parseID(c *gin.Context) (int, bool) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -100,8 +100,8 @@ func parseID(c *gin.Context) (int, bool) {
 	return id, true
 }
 
-// respondRepoError traduce los errores del repositorio a códigos HTTP.
-// Los errores internos se registran en el servidor, pero el cliente solo recibe un mensaje genérico.
+// respondRepoError translates repository errors to HTTP status codes.
+// Internal errors are logged on the server, but the client only receives a generic message.
 func respondRepoError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, repository.ErrNotFound):

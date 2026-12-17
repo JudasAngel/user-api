@@ -8,8 +8,8 @@ import (
 
 var ErrNotFound = errors.New("user not found")
 
-// UserRepository define qué operaciones necesita la capa de negocio.
-// Cualquier implementación (memoria, PostgreSQL, etc.) debe cumplir este contrato.
+// UserRepository defines what operations the business layer needs.
+// Any implementation (memory, PostgreSQL, etc.) must comply with this contract.
 type UserRepository interface {
 	FindAll() ([]models.User, error)
 	FindByID(id int) (models.User, error)

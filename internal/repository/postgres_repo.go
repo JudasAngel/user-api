@@ -103,7 +103,7 @@ func (r *PostgresUserRepository) Delete(id int) error {
 	return nil
 }
 
-// isUniqueViolation detecta el error 23505 de PostgreSQL (violación de UNIQUE).
+// isUniqueViolation detects the error 23505 of PostgreSQL (UNIQUE violation).
 func isUniqueViolation(err error) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && pgErr.Code == "23505"

@@ -14,7 +14,7 @@ type visitor struct {
 	lastSeen time.Time
 }
 
-// ipRateLimiter guarda un limitador de peticiones por cada IP.
+// ipRateLimiter saves a petition limiter for each IP.
 type ipRateLimiter struct {
 	mu       sync.Mutex
 	visitors map[string]*visitor
@@ -45,7 +45,7 @@ func (l *ipRateLimiter) getLimiter(ip string) *rate.Limiter {
 	return v.limiter
 }
 
-// cleanup elimina las IPs que llevan 3 minutos sin hacer peticiones, para que el mapa no crezca sin límite.
+// cleanup deletes the IPs that have not made requests in the last 3 minutes, to prevent the map from growing indefinitely.
 func (l *ipRateLimiter) cleanup() {
 	for {
 		time.Sleep(time.Minute)
@@ -60,8 +60,8 @@ func (l *ipRateLimiter) cleanup() {
 	}
 }
 
-// RateLimit devuelve un middleware que limita las peticiones por IP.
-// limit es el número de peticiones por segundo y burst el máximo de peticiones seguidas.
+// RateLimit returns a middleware that limits requests by IP.
+// limit is the number of requests per second and burst is the maximum number of consecutive requests.
 func RateLimit(limit rate.Limit, burst int) gin.HandlerFunc {
 	limiter := newIPRateLimiter(limit, burst)
 

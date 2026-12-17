@@ -6,14 +6,14 @@ import (
 	"github.com/judasangel/user-api/internal/models"
 )
 
-// MemoryUserRepository guarda los usuarios en un mapa protegido con un mutex.
+// MemoryUserRepository saves users in a map protected with a mutex.
 type MemoryUserRepository struct {
 	mu     sync.RWMutex
 	users  map[int]models.User
 	nextID int
 }
 
-// Comprobación en tiempo de compilación: falla si no cumple la interfaz.
+// Check in compilation: fails if it doesn't implement the interface.
 var _ UserRepository = (*MemoryUserRepository)(nil)
 
 func NewMemoryUserRepository() *MemoryUserRepository {
